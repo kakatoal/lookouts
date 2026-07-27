@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        /* 容器：提供 3D 透视 */
+.scene {
+  perspective: 1000px;
+}
+
+/* 卡牌本体 */
+.card {
+  --px: 0.5;
+  --py: 0.5;
+  position: relative;
+  width: 300px;
+  height: 420px;
+  border-radius: 16px;
+  overflow: hidden;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transform: rotateX(0) rotateY(0) scale(1);
+  transition: transform 0.35s ease;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+}
+
+.card:hover {
+  transform:
+    scale(1.08)
+    rotateY(calc((var(--px) - 0.5) * 24deg))
+    rotateX(calc((var(--py) - 0.5) * -24deg));
+  transition: none;
+}
+
+/* 各层通用 */
+.layer {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+}
+
+/* 背景层（换成你自己的图：background: url(xxx.jpg) center/cover;） */
+.layer.background {
+  background: url(background.png) center/cover;
+}
+
+/* 角色层：浮起产生视差 */
+.layer.character {
+  display: grid;
+  place-items: center;
+  transform: translateZ(50px);
+  transition: transform 0.35s ease;
+}
+
+/* hover 时角色"冲出来" */
+.card:hover .layer.character {
+  transform:
+    translateZ(100px)
+    scale(1.12)
+    translateX(calc((var(--px) - 0.5) * 28px))
+    translateY(calc((var(--py) - 0.5) * 28px));
+  transition: none;
+}
+
+.layer.character .figure {
+  width: 100%;              /* the size of chatacters */
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0));
+}
+
+/* 全息镭射层 */
+.layer.holo {
+  background: repeating-linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(255, 153, 0, 0.5) 6%,
+    rgba(255, 94, 0, 0.5) 12%,
+    rgba(105, 0, 151, 0.5) 18%,
+    rgba(0, 24, 182, 0.5) 24%,
+    transparent 30%
+  );
+  background-size: 300% 300%;
+  background-position: calc(var(--px) * 100%) calc(var(--py) * 100%);
+  mix-blend-mode: color-dodge;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.card:hover .layer.holo {
+  opacity: 0.55;
+}
+
+/* 高光反光层 */
+.layer.glare {
+  background: radial-gradient(
+    circle at calc(var(--px) * 100%) calc(var(--py) * 100%),
+    rgba(255, 255, 255, 0.35),
+    transparent 40%
+  );
+  mix-blend-mode: overlay;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.card:hover .layer.glare {
+  opacity: 1;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: rgb(32, 24, 41);
+  display: grid;
+  place-items: center;
+}
+    </style>
+</head>
+<body>
+    <div class="scene">
+  <div class="card" id="card">
+    <div class="layer background"></div>
+    <div class="layer character">
+       <img class="figure" src="character.png" alt="角色">
+    </div>
+    <div class="layer holo"></div>
+    <div class="layer glare"></div>
+  </div>
+</div>
+<script>
+    const card = document.getElementById('card');
+
+card.addEventListener('mousemove', (e) => {
+  const rect = card.getBoundingClientRect();
+  const px = (e.clientX - rect.left) / rect.width;
+  const py = (e.clientY - rect.top) / rect.height;
+  card.style.setProperty('--px', px.toFixed(3));
+  card.style.setProperty('--py', py.toFixed(3));
+});
+
+card.addEventListener('mouseleave', () => {
+  card.style.setProperty('--px', 0.5);
+  card.style.setProperty('--py', 0.5);
+});
+</script>
+</body>
+</html>
